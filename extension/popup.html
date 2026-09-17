@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reply Inbox Bridge</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <p class="eyebrow">SUBSTACK REPLY INBOX</p>
+    <h1>Chrome bridge</h1>
+    <p class="intro">Connect the local app to the Substack account already signed in to this Chrome profile.</p>
+
+    <div class="status" aria-live="polite">
+      <span id="status-dot" class="dot"></span>
+      <span id="status-text">Checking…</span>
+    </div>
+
+    <form id="pair-form">
+      <label for="token">Pairing token</label>
+      <input id="token" name="token" type="password" autocomplete="off" required maxlength="1024" placeholder="Paste from the local app">
+      <label for="port">Local app port</label>
+      <input id="port" name="port" type="number" inputmode="numeric" min="1" max="65535" step="1" value="8780" required>
+      <button type="submit">Pair with local app</button>
+    </form>
+
+    <div class="actions">
+      <button id="open-substack" class="secondary" type="button">Open Substack</button>
+      <button id="unpair" class="quiet" type="button" hidden>Unpair</button>
+    </div>
+
+    <p id="message" class="message" aria-live="polite"></p>
+    <p class="requirement">Chrome, this Mac, and the Node app must stay open. Refreshes from your phone work through this bridge.</p>
+    <p class="privacy">The bridge performs only the read requests initiated by the app. It never exports your cookies.</p>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

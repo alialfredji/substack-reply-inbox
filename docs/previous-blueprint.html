@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Substack reply inbox — decision & technical blueprint</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#f6f7f4;color:#243029;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:690px;margin:0 auto;padding:34px 22px 40px}.meta{font-size:12px;color:#607065;margin:0 0 16px}h1{font-size:clamp(32px,7vw,43px);line-height:1.13;letter-spacing:-1.4px;margin:0 0 18px}h2{font-size:19px;line-height:1.35;letter-spacing:-.3px;margin:0 0 12px}p{margin:0 0 14px}.lead{font-size:18px;color:#4a5e50;margin-bottom:24px}.recommendation{background:#e8f0e6;border-left:3px solid #367049;border-radius:0 8px 8px 0;padding:18px 19px;margin-bottom:25px}.recommendation strong{display:block;margin-bottom:6px}.recommendation p{margin:0;font-size:15px}.section{padding:22px 0;border-top:1px solid #d9e1d6}.flow{display:flex;align-items:center;gap:10px;font-size:13px;color:#425449;margin:15px 0}.flow span{flex:1;background:#fff;border:1px solid #dce4d8;border-radius:6px;padding:10px;text-align:center}.flow b{font-weight:400;color:#7b8c7e}.important{font-size:14px;color:#4e6054}.important strong{color:#243029}ol{padding-left:21px;margin:0}li{padding-left:4px;margin:0 0 12px}li:last-child{margin-bottom:0}li::marker{color:#367049;font-weight:650}.scope{font-size:14px;color:#536357;margin:16px 0 0}.decision{background:#fff;border:1px solid #dce4d8;border-radius:8px;padding:18px 19px;margin-top:4px}.decision p{margin:0}details{margin-top:21px;font-size:13px;color:#56655b}summary{cursor:pointer;color:#315b3e;padding:6px 0;font-weight:550}summary:focus-visible,a:focus-visible{outline:3px solid #78a07f;outline-offset:4px}code{display:block;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;padding:10px;background:#fff;border:1px solid #dce4d8;border-radius:5px;overflow-wrap:anywhere;margin:8px 0}a{color:#315b3e;text-underline-offset:3px}.sources{font-size:12px;color:#657568;border-top:1px solid #d9e1d6;margin-top:25px;padding-top:16px}.sources a{display:inline-block;margin-right:14px}.sources p{margin:8px 0 0}@media(max-width:390px){main{padding:27px 18px}.flow{gap:6px;font-size:12px}.flow span{padding:9px 5px}}@media print{body{background:white}main{padding:0;max-width:100%}details{display:none}.section,.decision{break-inside:avoid}}
+.options{margin:25px 0}.option{padding:15px 0;border-top:1px solid #d9e1d6}.option h3{font-size:16px;line-height:1.4;margin:0 0 7px}.option h3 small{display:block;font-size:12px;font-weight:500;color:#367049;margin-top:4px}.option p{font-size:14px;line-height:1.55;margin:0 0 6px}.option .tradeoff{color:#526557}
+
+[hidden]{display:none!important}.view-tabs{display:flex;gap:7px;position:sticky;top:0;background:#f6f7f4;padding:10px 0 14px;z-index:5;border-bottom:1px solid #d9e1d6;margin-bottom:23px}.view-tabs button,.arch-buttons button{font:inherit;font-size:13px;border:1px solid #ccd9cc;background:white;color:#315b3e;border-radius:6px;padding:9px 12px;cursor:pointer}.view-tabs button[aria-pressed=true],.arch-buttons button[aria-pressed=true]{background:#315b3e;color:white;border-color:#315b3e}.arch-buttons{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}.map{margin:20px 0}.map-node{background:#fff;border:1px solid #d9e1d6;border-radius:7px;padding:15px 17px}.map-node small{display:block;color:#647469;font-size:12px;margin-bottom:4px}.map-node strong{display:block;font-size:16px}.map-node p{font-size:13px;margin:5px 0 0;color:#526557}.map-node.emphasis{border-color:#89ab8a;background:#edf4e9}.map-arrow{text-align:center;color:#527158;font-size:12px;padding:8px}.download-line{font-size:13px;margin-top:18px}.download-line small{font-size:11px;color:#647469}.technical{border:1px solid #d9e1d6;border-radius:7px;background:#fff;margin:12px 0;font-size:14px}.technical>summary{padding:15px 16px;color:#243029;font-size:15px}.technical[open]>summary{border-bottom:1px solid #d9e1d6}.detail-content{padding:18px 17px 7px}.detail-content p{line-height:1.7}.detail-content code{background:#f6f7f4}.detail-content pre{padding:13px;background:#f6f7f4;border:1px solid #d9e1d6;border-radius:5px;font:11px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;white-space:pre;max-width:100%;margin:17px 0}.detail-content dl{margin:0 0 20px}.detail-content dt{font-weight:650;margin-top:14px}.detail-content dd{margin:3px 0 0;color:#4c5e50}.endpoint{padding:16px 0;border-top:1px solid #e2e7df}.endpoint b{display:block}.endpoint p{font-size:13px}.verified,.evidence{display:block;font-size:11px;margin:5px 0;color:#376849}.evidence{color:#736038}.detail-content a{overflow-wrap:anywhere}.view-tabs button:focus-visible,.arch-buttons button:focus-visible{outline:3px solid #78a07f;outline-offset:3px}@media print{.view-tabs,.arch-buttons{display:none}.technical{break-inside:auto}.technical[open]{display:block}#blueprint h2{break-after:avoid}}
+
+html{scroll-padding-top:90px}#blueprint,#decision{scroll-margin-top:90px}
+</style>
+</head>
+<body><main><nav class="view-tabs" aria-label="Report views"><button data-view="decision" aria-pressed="true">Short comparison</button><button data-view="blueprint" aria-pressed="false">Technical blueprint</button></nav><div id="decision">
+<p class="meta">Decision brief · About a 2-minute read</p>
+<h1>Yes, we can build a small reply inbox.</h1>
+<p class="lead">WriteStack gets the data from Substack’s internal API through your signed-in Chrome session. We verified the feed works.</p>
+
+<section class="options" aria-label="Compare build approaches">
+<h2>Three ways to build it</h2>
+<article class="option"><h3>Chrome extension <small>Quickest for desktop</small></h3><p>HTML inbox using your existing Substack login. No backend needed.</p><p class="tradeoff"><strong>Trade-off:</strong> desktop Chrome first; phone access needs extra sync and a web interface.</p></article>
+<article class="option"><h3>Local collector + web page <small>Best for phone access</small></h3><p>A process on your Mac collects activity; a protected web page shows the inbox.</p><p class="tradeoff"><strong>Trade-off:</strong> more setup, secure session storage, and a running Mac/server. Easier to add scheduled sync.</p></article>
+<article class="option"><h3>Scan public comments <small>Narrowest scope</small></h3><p>Read comments on your own public posts and Notes, then check for your replies.</p><p class="tradeoff"><strong>Trade-off:</strong> simpler public-data access, but misses personal notifications, mentions elsewhere, and gated threads.</p></article>
+</section>
+<div class="recommendation"><strong>My recommendation</strong><p>Choose the extension for a quick desktop tool. If you want to use the actual inbox on your phone, choose the collector + web page.</p></div>
+
+<section class="section"><h2>What WriteStack is doing</h2>
+<div class="flow" aria-label="Browser session to Substack activity API to filtered inbox"><span>Your browser<br>session</span><b aria-hidden="true">→</b><span>Substack<br>activity API</span><b aria-hidden="true">→</b><span>Filtered<br>inbox</span></div>
+<p>It collects activity, then adds its own sync and dismissal rules.</p>
+<p class="important"><strong>The catch:</strong> your WriteStack settings hide liked comments. “Inbox cleared” does not necessarily mean “you replied.”</p>
+</section>
+
+<section class="section"><h2>How I would build it</h2>
+<ol>
+<li><strong>Fetch candidates.</strong> Get the last 14 days of replies and mentions. Remove likes, follows, and unrelated activity.</li>
+<li><strong>Check the conversation.</strong> Look for your reply to that specific comment. Keep unanswered items; put incomplete or ambiguous threads in “Needs review.”</li>
+<li><strong>Show a simple queue.</strong> Open the comment on Substack to reply, or mark it done with undo. Sync again to update the queue.</li>
+</ol>
+<p class="scope">Keep liked-but-unanswered comments visible. A new follow-up should reopen the conversation. No AI is required.</p>
+</section>
+
+<section class="section"><h2>The one thing to test first</h2>
+<p>We verified the activity feed. We still need to validate automatic reply detection on real threads. The API is internal and can change.</p>
+<div class="decision"><p><strong>Start with a read-only proof:</strong> collect your activity and compare 10 conversation statuses with Substack. If that works, build the inbox around it.</p></div>
+</section>
+
+<details><summary>The two API reads behind it</summary>
+<code>GET /api/v1/activity-feed-web?filter=replies-and-mentions</code>
+<p>Verified in your Chrome session.</p>
+<code>GET /api/v1/reader/comment/{id}/replies</code>
+<p>Found in client source; reply detection and thread completeness still need live testing. Both use substack.com.</p>
+</details>
+
+<footer class="sources"><a href="https://guides.writestack.io/how-tos#activity-center">WriteStack’s guide</a><a href="https://github.com/postcli/substack/blob/main/src/lib/substack.ts">Thread API source</a><p>Based on the 6 September 2026 browser investigation. This is a build recommendation, not a live inbox.</p></footer>
+</div>
+<section id="blueprint" hidden>
+<p class="meta">Technical blueprint · Proposed implementation, not a live integration</p>
+<h1>What we need to build.</h1>
+<p class="lead">The HTML is the interface. A collector obtains authenticated data; a classifier decides which comments are still unanswered.</p>
+<div class="recommendation"><strong>Is Chrome or an extension required?</strong><p><b>Desktop extension:</b> yes to both. Chrome is already installed on your Mac; our new extension is not.<br><b>Phone web app:</b> no extension on your phone. A Mac/server runs the collector. It can use Playwright’s separate Chromium browser, so your normal Chrome installation is optional for that approach.</p></div>
+
+<section class="section" id="architecture"><h2>Choose an architecture</h2>
+<div class="arch-buttons" aria-label="Architecture options"><button data-architecture="extension" aria-pressed="true">Desktop extension</button><button data-architecture="server" aria-pressed="false">Phone web app</button><button data-architecture="public" aria-pressed="false">Public scan</button></div>
+<div class="arch-panel" data-architecture-panel="extension">
+<div class="map" aria-label="Desktop extension data flow">
+<div class="map-node"><small>On your Mac</small><strong>Chrome + Substack login</strong><p>The account session stays in your browser.</p></div><div class="map-arrow">↓ authenticated reads</div>
+<div class="map-node emphasis"><small>New extension we build</small><strong>Background worker → Substack API</strong><p>Fetch activity, load reply threads, normalize records, classify status.</p></div><div class="map-arrow">↓ save data and evidence</div>
+<div class="map-node"><strong>IndexedDB + chrome.storage.local</strong><p>Comments, reply evidence, sync progress, and manual decisions.</p></div><div class="map-arrow">↓ query and display</div>
+<div class="map-node"><strong>HTML inbox in an extension tab</strong><p>Sync · Needs reply · Needs review · Done · Open on Substack.</p></div>
+</div>
+<p class="important"><strong>Required:</strong> desktop Chrome, a Substack login, a Manifest V3 extension, HTML/CSS/JavaScript. No Node server, database service, AI API, or WriteStack account is needed.</p>
+<p class="important"><strong>Availability:</strong> Chrome and the Mac must be running for collection. Saved items remain available locally; a sleeping Mac does not collect new activity.</p>
+</div>
+<div class="arch-panel" data-architecture-panel="server" hidden>
+<div class="map" aria-label="Phone app data flow">
+<div class="map-node"><small>On a Mac or server</small><strong>Node process + Playwright Chromium</strong><p>A dedicated browser profile holds the Substack login. This is separate from your everyday Chrome profile.</p></div><div class="map-arrow">↓ authenticated Substack reads</div>
+<div class="map-node emphasis"><strong>Collector + classifier</strong><p>Fetch candidates, inspect branches, and record answer evidence.</p></div><div class="map-arrow">↓ persist</div>
+<div class="map-node"><strong>SQLite + application API</strong><p>Store the inbox and serve normalized records. Browser credentials stay on the collector machine.</p></div><div class="map-arrow">↓ HTTPS + authentication</div>
+<div class="map-node"><small>On your phone</small><strong>Safari or Chrome → HTML inbox</strong><p>Read the latest saved queue, resolve items, or request a sync.</p></div>
+</div>
+<p class="important"><strong>Required:</strong> a running Mac/server, supported Node LTS, Playwright + its Chromium download, SQLite, a web API, HTTPS routing, and application authentication or correctly configured Cloudflare Access.</p>
+<p class="important"><strong>Trade-off:</strong> more operational work, but collection can run without your everyday Chrome open. New data still depends on the collector machine, a valid session, and successful requests.</p>
+<p class="important"><strong>Not proven yet:</strong> Substack authentication and feed access from this dedicated automated browser must pass a live spike. Browser automation support does not guarantee Substack accepts every request.</p>
+</div>
+<div class="arch-panel" data-architecture-panel="public" hidden>
+<div class="map" aria-label="Public comment scan">
+<div class="map-node"><strong>Known public posts and Notes</strong><p>Discover your content and its comment identifiers.</p></div><div class="map-arrow">↓ public comment reads</div>
+<div class="map-node emphasis"><strong>Collector + reply comparison</strong><p>Check whether your user ID appears in the relevant reply branch.</p></div><div class="map-arrow">↓ save and display</div>
+<div class="map-node"><strong>Local HTML + stored results</strong><p>Or a backend if the results must refresh and be available on your phone.</p></div>
+</div>
+<p class="important"><strong>Required:</strong> a public-data client, content discovery, comment pagination, a classifier, and storage. An extension is not inherently required, though some requests may need a browser-compatible transport.</p>
+<p class="important"><strong>Coverage limit:</strong> this does not recreate your personal activity inbox. It can miss mentions elsewhere, gated threads, and replies outside the scanned content.</p>
+</div>
+<p class="download-line"><a href="/architecture.excalidraw" download>Download editable phone-app architecture</a><br><small>Open or drag into Excalidraw. 6 components, 5 connections; 18 drawing elements including labels.</small></p>
+</section>
+
+<section class="section"><h2>Technical details</h2><p class="important">Open the sections you need. Endpoint verification and proposed design choices are labeled separately.</p>
+
+<details class="technical" open><summary>1. Components and what runs where</summary>
+<div class="detail-content">
+<dl>
+<dt>UI</dt><dd>Plain HTML, CSS, and JavaScript. List conversations, show why an item needs attention, and display scan coverage and freshness. No React requirement for this scope.</dd>
+<dt>Substack adapter</dt><dd>One module owns URLs, authentication context, request pacing, pagination, and response validation. This contains upstream changes instead of spreading them through the UI.</dd>
+<dt>Normalizer + classifier</dt><dd>Pure shared logic: join activity to comments, identify the parent/branch, check author IDs, and return a status with evidence. Reusable between an extension and a server.</dd>
+<dt>Storage</dt><dd>Extension: IndexedDB for records and chrome.storage.local for settings/checkpoints. Server: SQLite for the same logical schema. PostgreSQL is unnecessary for a single-user prototype.</dd>
+<dt>Synchronization runner</dt><dd>Manual first. Resume bounded jobs from saved checkpoints. Add chrome.alarms for an extension or a process scheduler for a server later.</dd>
+<dt>Phone delivery</dt><dd>An authenticated API returns stored inbox data over HTTPS. The phone never receives the collector’s Substack session. The report tunnel you are viewing is only a static preview, not this protected application.</dd>
+</dl>
+<p>A third variation combines the desktop extension with a backend: the extension uploads normalized batches and the phone reads them. It reuses the everyday browser session, but adds a server and still depends on Chrome running. Use this if the dedicated Playwright session proves unreliable.</p>
+</div></details>
+
+<details class="technical"><summary>2. Chrome extension installation and permissions</summary>
+<div class="detail-content">
+<p><strong>What is an extension?</strong> A small installed package that adds a background worker and UI to desktop Chrome. Its host permissions let that worker request Substack data; a normal standalone HTML page cannot inherit those privileges.</p>
+<p><strong>Personal installation:</strong> build a folder containing manifest.json and the app files, then use Chrome’s Extensions page → Developer mode → Load unpacked. A private prototype does not require publishing to the Chrome Web Store. Nothing new has been installed during this research.</p>
+<pre>extension/
+  manifest.json
+  background.js        # sync + request orchestration
+  inbox.html
+  inbox.css
+  inbox.js             # local UI and actions
+shared/
+  substack-adapter.js
+  normalize.js
+  classify.js
+  storage.js</pre>
+<p><strong>Proposed minimum manifest:</strong> this example describes the package, not the finished extension.</p>
+<pre>{
+  "manifest_version": 3,
+  "name": "Personal Reply Inbox",
+  "version": "0.1.0",
+  "permissions": ["storage"],
+  "host_permissions": ["https://substack.com/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": { "default_title": "Open reply inbox" }
+}</pre>
+<p>The toolbar handler opens inbox.html as an extension tab. Add <b>alarms</b> when scheduling is implemented. Add specific publication hosts if article-comment calls require them. Host permission plus an authenticated request is the first strategy to test; it is not proof that cookies will behave as expected.</p>
+<p><b>cookies is not automatically required:</b> start with the browser attaching the session to credentialed requests. Only request cookie API access if a tested requirement makes it necessary. A same-origin Substack-tab adapter is a possible fallback, with its own narrowly scoped content-script or scripting permission. Do not request access to all websites.</p>
+<p>The worker can stop when idle. Persist cursors and decisions; avoid long-lived global state or assuming a timer will stay alive. <a href="https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle">Chrome lifecycle docs</a> · <a href="https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world">Installation docs</a></p>
+</div></details>
+
+<details class="technical" open><summary>3. Substack APIs we would call</summary>
+<div class="detail-content"><p><strong>Base:</strong> https://substack.com, unless a publication host is shown. These are internal/unofficial interfaces; no official notification OAuth/API-key contract was found.</p>
+<div class="endpoint"><b>Get reply/mention candidates</b><span class="verified">Live HTTP 200 verified</span><code>GET /api/v1/activity-feed-web?filter=replies-and-mentions</code><p>Primary inbox feed. The filter narrows candidates; it does not mean “unanswered.”</p></div>
+<div class="endpoint"><b>Get broader activity</b><span class="verified">Live HTTP 200 verified</span><code>GET /api/v1/activity-feed-web?filter=all</code><p>Useful for investigating event types or expanding scope. Not needed for every sync.</p></div>
+<div class="endpoint"><b>Continue into older activity</b><span class="evidence">WriteStack source only</span><code>GET /api/v1/activity-feed-web?filter=replies-and-mentions&amp;after={encoded_timestamp}</code><p>WriteStack derives after from an older item’s updated_at. We must test page boundaries, equal timestamps, repeats, and cutoff behavior.</p></div>
+<div class="endpoint"><b>Get a comment and its ancestors</b><span class="evidence">Client source; live test needed</span><code>GET /api/v1/reader/comment/{commentId}</code><p>Client code expects item.comment and item.parentComments. This establishes which conversation the incoming comment belongs to.</p></div>
+<div class="endpoint"><b>Get reply branches</b><span class="evidence">Client source; live test needed</span><code>GET /api/v1/reader/comment/{commentId}/replies</code><p>Client code expects rootComment and commentBranches, with descendantComments. Validate completeness and any continuation mechanism before inferring “no reply.”</p></div>
+<div class="endpoint"><b>Identify the signed-in account</b><span class="evidence">Independent reference; live test needed</span><code>GET /api/v1/user/profile/self</code><p>Obtain a stable numeric user ID. Do not match replies by display name. Verify that the authenticated account is the intended one before syncing.</p></div>
+<div class="endpoint"><b>Optional article coverage</b><span class="evidence">Wrapper/reference; separate test</span><code>GET https://{publication}.substack.com/api/v1/post/{postId}/comments</code><p>Your public-data wrapper exposes a corresponding publication-comments route. Public posts and Notes must be discovered separately; an activity feed is not an all-time archive.</p></div>
+<div class="endpoint"><b>Optional unread badge</b><span class="evidence">Observed in Chrome</span><code>GET /api/v1/activity/unread</code><p>Unread count only. It is not the number of comments awaiting a reply.</p></div>
+<div class="endpoint"><b>Optional sending, after V1</b><span class="evidence">WriteStack source; not executed</span><code>POST /api/v1/comment/feed</code><p>Inspected reply code sends parent_id and structured bodyJson. Direct sending needs separate schema, permissions, success, and duplicate-submission tests. V1 opens Substack for you to reply there.</p></div>
+<p>We do <b>not</b> need WriteStack’s own API. Its activity-feed and activity-feed/save routes belong to its backend; our app would maintain its own data.</p>
+<p><a href="https://github.com/postcli/substack/blob/main/src/lib/substack.ts">Comment client source</a> · <a href="https://github.com/AnthonyDavidAdams/substack-api-reference/blob/main/ENDPOINTS.md">Endpoint reference</a> · <a href="https://substack.com/api-tos">Official API terms</a></p>
+</div></details>
+
+<details class="technical"><summary>4. Authentication and the phone-accessible version</summary>
+<div class="detail-content">
+<p><strong>Extension path:</strong> sign into Substack in desktop Chrome. The extension attempts credentialed reads using that browser session. It stores normalized records, not exported cookies in its HTML.</p>
+<pre>// Proposed request inside an authorized extension worker.
+// This is NOT a standalone HTML authentication solution.
+const response = await fetch(
+  "https://substack.com/api/v1/activity-feed-web?filter=replies-and-mentions",
+  { credentials: "include" }
+);
+if (!response.ok) {
+  // Classify errors; do not clear the existing inbox.
+}</pre>
+<p><strong>Server path:</strong> install Node and Playwright’s Chromium binary. Open a dedicated persistent browser profile and sign in manually. That profile stays on the Mac/server and is used for future collection. Your everyday Chrome need not remain open. Start with headed login; unattended/headless collection is an acceptance test, not an assumption.</p>
+<p>Keep the profile outside the repository and public document root, protected by OS access controls. Never reuse the default Chrome profile for Playwright automation. A saved browser session can impersonate the account, so exclude it from Git, logs, backups shared with others, and API responses.</p>
+<p><strong>Phone:</strong> any normal phone browser reads our web app. It does not run the desktop extension. Protect the UI and every API route with application authentication or correctly validated Cloudflare Access. Reject requests that bypass the trusted proxy; a tunnel alone is not authentication.</p>
+<p>For local hosting, bind the service to loopback and expose the app through a tunnel. The app must show stale data if the collector or Mac is offline. A server deployment changes operations and session management; it does not remove the need for a Substack session.</p>
+<p><a href="https://playwright.dev/docs/browsers">Chromium installation</a> · <a href="https://playwright.dev/docs/auth">Authentication guidance</a> · <a href="https://playwright.dev/docs/api/class-browsertype#browser-type-launch-persistent-context">Dedicated profiles</a> · <a href="https://developer.chrome.com/docs/extensions/develop/concepts/network-requests">Extension requests</a></p>
+</div></details>
+
+<details class="technical"><summary>5. Exact synchronization and reply detection</summary>
+<div class="detail-content">
+<ol>
+<li><b>Validate identity.</b> Resolve the authenticated user ID; partition all records by that account.</li>
+<li><b>Fetch a bounded window.</b> Start with 14 days, manual Sync, serial requests, and a finite page/thread budget. A reasonable initial limit is 20 activity pages and 100 thread checks per run; these are our proposed caps, not Substack limits.</li>
+<li><b>Normalize and deduplicate.</b> Join activityItems to comments and feedItemComments. Keep source IDs, item_key, type, comment_id, dates, authors, parent context, and source URL. Confirm mappings against actual payloads.</li>
+<li><b>Check relevance.</b> Include comments on your content, direct replies to your comments, and verified mentions. “Also replied” in a conversation is not automatically directed at you. Unknown event shapes go to review.</li>
+<li><b>Read the right branch.</b> Compare numeric author IDs and the normalized parent chain. A later direct reply from you to the incoming comment is strong answer evidence. Your reply in a sibling branch does not answer this item.</li>
+<li><b>Record completeness.</b> No matching reply becomes “Needs reply” only after the relevant branch is known to be complete. Missing fields, access failure, hidden/deleted comments, or uncertain pagination become “Needs review.”</li>
+<li><b>Apply manual state.</b> A user can resolve or snooze a comment without answering. Keep that separate from evidence of a written reply. Likes count as handled only when explicitly enabled.</li>
+<li><b>Reconcile and reopen.</b> A new incoming comment after your reply creates a new candidate. Recheck edited or changed items. Do not permanently suppress an entire thread just because one earlier comment was resolved.</li>
+</ol>
+<p><b>Reliability:</b> overlap incremental scans and deduplicate; persist the last successful checkpoint. Stop on empty pages, repeated cursors, a time cutoff, or a budget limit. Equal-timestamp boundary behavior still needs verification. Budget exhaustion means “partial sync,” never “all caught up.”</p>
+<p><b>Failure handling:</b> 401 → reconnect; 403 → inspect access/session/challenge in the browser; 429 → respect Retry-After and back off; transient errors → bounded retries. Do not bypass challenges or retry in an unbounded loop. Preserve the previous inbox on failure.</p>
+<p><b>Scheduling:</b> begin with manual sync. Later, consider a modest interval such as 15 minutes while the collector is available, then tune from observed behavior. This is a proposed setting, not a published Substack rate allowance.</p>
+</div></details>
+
+<details class="technical"><summary>6. Data model and our own app API</summary>
+<div class="detail-content">
+<p><strong>Proposed local schema</strong> — not a literal Substack response:</p>
+<pre>accounts
+  account_id, display_name, last_identity_check
+
+comments
+  account_id + comment_id        # unique key
+  parent_id, root_id             # normalized, nullable
+  author_id, body, source_url, created_at, updated_at
+  can_reply, source_type
+
+activity
+  account_id + source_event_id   # unique key
+  item_key, type, comment_id, source_updated_at
+
+reply_evidence
+  account_id + comment_id        # unique key
+  status: answered | unanswered | unknown
+  answering_comment_id, checked_at
+  completeness, reason
+
+decisions
+  account_id + comment_id        # unique key
+  resolved_at, snoozed_until, liked_as_done_policy
+
+sync_runs
+  account_id, started_at, finished_at, checkpoint
+  pages_fetched, threads_checked, coverage_since
+  status: running | complete | partial | failed</pre>
+<p>Do not conflate answered with manually resolved. Keep the answering comment ID so every automatic decision can be explained. Resolve source links from real canonical URLs or validated mappings rather than inventing a URL pattern.</p>
+<p><strong>For the web-app option only:</strong> these are endpoints we build ourselves. They are not Substack APIs.</p>
+<pre>GET   /api/inbox?view=needs-reply
+GET   /api/items/{id}
+GET   /api/sync/status
+POST  /api/sync                 # enqueue one bounded job
+POST  /api/items/{id}/resolve
+POST  /api/items/{id}/snooze
+POST  /api/items/{id}/reopen</pre>
+<p>Use the authenticated user’s account scope server-side, validate all input, protect writes against CSRF where applicable, and prevent overlapping sync jobs. Return 202 + job ID for queued sync. UI state includes last success, scan window, partial results, and reconnect requirements.</p>
+<p>In the extension-only version, equivalent operations use internal messages such as SYNC, LIST_INBOX, and RESOLVE_ITEM instead of HTTP routes. Validate senders and message payloads; do not expose a generic “fetch any URL” bridge.</p>
+</div></details>
+
+<details class="technical"><summary>7. Build order and acceptance gates</summary>
+<div class="detail-content">
+<ol>
+<li><b>Authentication + feed spike.</b> Implement one collector path. Verify identity and the filtered activity request against the native Replies tab. Test sign-out/expiry. Stop before building a large UI if this cannot work reliably.</li>
+<li><b>Thread fixtures.</b> Compare at least 10 real conversations: unanswered, answered by you, liked only, someone else replied, sibling branch, a new follow-up, incomplete/gated thread, mention, duplicate event, and manual resolution.</li>
+<li><b>Shared logic + storage.</b> Implement stable keys, relevance checks, completeness, evidence, idempotent imports, and restart-safe checkpoints. Add tests for these branching cases.</li>
+<li><b>Inbox UI.</b> Show reasons, source links, manual resolve + undo, and separate Needs review. Verify a like alone does not hide a candidate by default.</li>
+<li><b>Phone delivery if chosen.</b> Add backend, SQLite, authenticated HTTPS access, and a persistent process. Test phone reconnection, unauthorized requests, collector downtime, and stale data.</li>
+<li><b>Scheduled sync, then optional sending.</b> Test resume after sleep/restart, 429 backoff, and source changes. For sending, require a deliberate action and reconcile ambiguous success before retrying to avoid duplicate replies.</li>
+</ol>
+<p><strong>Done means:</strong> the sample classifications match the actual threads, partial data never claims certainty, repeated sync does not duplicate items, and a new follow-up reappears correctly.</p>
+<p><strong>Resources:</strong> one developer workspace and test account session. No LLM budget is necessary. Extension-only has no hosting dependency; phone delivery adds machine availability, HTTPS/authentication setup, and whatever hosting plan you choose. Costs and implementation time should be estimated after the authenticated thread spike.</p>
+</div></details>
+
+<details class="technical"><summary>8. What is verified versus still unknown</summary>
+<div class="detail-content">
+<p><b>Verified:</b> your Chrome activity requests returned HTTP 200; WriteStack’s installed code calls the same activity API family; it saves data to its own backend; your settings auto-dismiss liked comments.</p>
+<p><b>Code evidence:</b> older-page after construction, comment/ancestor reads, reply-branch reads, and the optional reply POST. These establish implementation leads, not complete runtime contracts.</p>
+<p><b>Still to validate:</b> dedicated-session authentication, branch completeness and pagination, every article/mention variant, exact event joining, timestamp ties, and Substack’s behavior when sessions expire or access is restricted.</p>
+<p><b>Architectural choice:</b> start desktop-only for the fewest pieces. Choose the protected web app if the actual working inbox must be accessible from your phone. The source adapter and classifier should be shared so this is an evolution rather than a rewrite.</p>
+</div></details>
+</section>
+<p class="sources">Blueprint updated from the 6 September 2026 investigation and current Chrome/Playwright documentation. No extension, authenticated collector, or live reply writer has been installed or deployed by this report.</p>
+</section></main>
+<script>
+(()=>{const views=[...document.querySelectorAll('[data-view]')];function showView(id){for(const b of views)b.setAttribute('aria-pressed',String(b.dataset.view===id));document.getElementById('decision').hidden=id!=='decision';document.getElementById('blueprint').hidden=id!=='blueprint';}for(const b of views)b.onclick=()=>{showView(b.dataset.view);history.replaceState(null,'','#'+b.dataset.view);window.scrollTo({top:0,behavior:'auto'});};window.addEventListener('hashchange',()=>showView(location.hash==='#blueprint'?'blueprint':'decision'));showView(location.hash==='#blueprint'?'blueprint':'decision');
+const options=[...document.querySelectorAll('[data-architecture]')];for(const b of options)b.onclick=()=>{options.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('[data-architecture-panel]').forEach(p=>p.hidden=p.dataset.architecturePanel!==b.dataset.architecture);};
+})();
+</script></body></html>
