@@ -1,0 +1,51 @@
+name: substack-reply-inbox
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: substack-reply-inbox:${APP_IMAGE_TAG:-local}
+    container_name: ps-substack-reply-inbox
+    restart: unless-stopped
+    env_file:
+      - ${APP_ENV_FILE:-../../secrets/apps/substack-reply-inbox.env}
+    environment:
+      PORT: "8781"
+      DATA_DIR: /data
+      NODE_ENV: production
+    volumes:
+      - substack-reply-inbox-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8781/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - edge
+
+  backup:
+    image: substack-reply-inbox:${APP_IMAGE_TAG:-local}
+    profiles: ["ops"]
+    env_file:
+      - ${APP_ENV_FILE:-../../secrets/apps/substack-reply-inbox.env}
+    environment:
+      DATA_DIR: /data
+      BACKUP_DIR: /backups
+      BACKUP_RETENTION_DAYS: "14"
+    command: ["node", "scripts/backup-sqlite.mjs"]
+    volumes:
+      - substack-reply-inbox-data:/data
+      - ../../backups/substack-reply-inbox:/backups
+    networks:
+      - edge
+
+volumes:
+  substack-reply-inbox-data:
+    name: substack-reply-inbox-data
+
+networks:
+  edge:
+    external: true
+    name: personal-server-edge

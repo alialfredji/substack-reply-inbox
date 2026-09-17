@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Open [http://127.0.0.1:8780](http://127.0.0.1:8780). The interface explains how to copy the `substack.sid` value from Chrome DevTools. The cookie is saved only in that browser's `localStorage`, sent only to the local Node process for Substack reads, never logged, and never persisted by the server.
+Open [http://127.0.0.1:8780](http://127.0.0.1:8780). The interface explains how to copy the `substack.sid` value from Chrome DevTools. The cookie is saved only in that browser's `localStorage`, sent to the app only for Substack reads, never logged, and never persisted by the server.
 
 For fictional data without a cookie:
 
@@ -41,3 +41,17 @@ npm run check
 ```
 
 The reverse-engineered API notes are in [docs/substack-activity-api.md](docs/substack-activity-api.md). The previous extension-based prototype remains available with `npm run legacy`, but it is not required for the primary application.
+
+## mac13 deployment
+
+The production app runs as the `substack-reply-inbox` Compose project behind the mac13 Caddy and Cloudflare Tunnel route at `https://substack-reply.alfredji.com`. It uses the external `personal-server-edge` network and does not publish a host port.
+
+Server-only configuration lives in `../../secrets/apps/substack-reply-inbox.env`; start from `.env.example` and generate a unique session secret. SQLite data is stored in the named `substack-reply-inbox-data` volume. The `backup` Compose profile creates checksum-backed SQLite backups under the platform backup directory and retains 14 days.
+
+```sh
+docker-compose config
+docker-compose up -d --build app
+docker-compose --profile ops run --rm backup
+```
+
+The raw `substack.sid` value remains in the user's browser storage. It is transmitted only for Substack reads and is never persisted by the app server.

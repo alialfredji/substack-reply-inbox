@@ -279,7 +279,7 @@ function CookieDialog({ account, initialDays, current, error, busy, onClose, onS
     <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="cookie-title">
       <div className="dialog-header"><div><div className="section-label">Account connection</div><h2 id="cookie-title">{account ? "Substack connection" : "Connect your Substack account"}</h2></div>{onClose && <button className="inbox-icon-button" onClick={onClose} aria-label="Close"><X size={18} aria-hidden="true" /></button>}</div>
       {account && <div className="connection-account"><PersonAvatar src={account.avatar} name={account.name} /><span><strong>{account.name}</strong>{account.handle && <small>@{account.handle.replace(/^@/, "")}</small>}</span><em><i />Connected</em></div>}
-      <p>Your Substack session stays in this browser’s local storage. The local app uses it only to check replies and never writes it to the server database.</p>
+      <p>Your Substack session stays in this browser’s local storage. It is sent over encrypted HTTPS only when checking replies and is never stored by this server.</p>
       <ol>
         <li>Open <a href="https://substack.com/activity" target="_blank" rel="noreferrer">Substack activity</a> in Chrome while signed in.</li>
         <li>Open DevTools, then Application, Storage, Cookies, and <strong>https://substack.com</strong>.</li>
