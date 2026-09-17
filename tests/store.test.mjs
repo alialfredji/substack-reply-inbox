@@ -66,17 +66,18 @@ test("adds the activity cursor to databases created by the earlier schema", (t) 
   assert.ok(store.db.prepare("PRAGMA table_info(inbox_meta)").all().some((column) => column.name === "cursor_at"));
 });
 
-test("sync preserves manual resolution, persists after restart, and keeps unseen records", (t) => {
+test("sync preserves manual resolution, post dates, persists after restart, and keeps unseen records", (t) => {
   const { store, path } = temporaryStore(t);
-  store.applySync("a", [item("one", "a"), item("two", "a")], { lastSync: "first", coverage: { complete: false, message: "Partial" } });
+  store.applySync("a", [item("one", "a", { sourceCreatedAt: "2026-07-30T08:00:00.000Z" }), item("two", "a")], { lastSync: "first", coverage: { complete: false, message: "Partial" } });
   assert.equal(store.setState("a", "one", "resolved").manualState, "resolved");
-  store.applySync("a", [item("one", "a", { body: "Updated source body" })], { lastSync: "second", coverage: { complete: true, message: "Complete" } });
+  store.applySync("a", [item("one", "a", { body: "Updated source body", sourceCreatedAt: "2026-07-30T08:00:00.000Z" })], { lastSync: "second", coverage: { complete: true, message: "Complete" } });
   assert.equal(store.list("a").find((row) => row.id === "one").manualState, "resolved");
   assert.equal(store.list("a").find((row) => row.id === "two").body, "Body two");
   store.close();
   const restarted = new InboxStore(path);
   t.after(() => restarted.close());
   assert.equal(restarted.list("a").find((row) => row.id === "one").body, "Updated source body");
+  assert.equal(restarted.list("a").find((row) => row.id === "one").sourceCreatedAt, "2026-07-30T08:00:00.000Z");
   assert.equal(restarted.meta("a").lastSync, "second");
 });
 

@@ -13,6 +13,7 @@ export interface InboxItem {
   sourceTitle: string;
   sourceBody: string;
   sourceUrl: string | null;
+  sourceCreatedAt?: string | null;
   createdAt: string;
   liked: boolean;
   status: QueueState;
@@ -22,7 +23,7 @@ export interface InboxItem {
 }
 
 export interface AppData {
-  account: { id: string; name: string };
+  account: { id: string; name: string; handle?: string | null; avatar?: string | null };
   items: InboxItem[];
   meta: { lastSync: string | null; cursorAt: string | null; coverage: { complete: boolean; message: string } | null };
 }

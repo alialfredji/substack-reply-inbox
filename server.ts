@@ -67,8 +67,16 @@ function safeUrl(value: unknown) {
   } catch { return null; }
 }
 
+function safeAvatarUrl(value: unknown) {
+  try {
+    const url = new URL(String(value));
+    const allowed = url.hostname === "substack.com" || url.hostname.endsWith(".substack.com") || url.hostname === "substackcdn.com" || url.hostname.endsWith(".substackcdn.com");
+    return url.protocol === "https:" && !url.username && !url.password && allowed ? url.href : null;
+  } catch { return null; }
+}
+
 function safeItem(item: Record<string, unknown>) {
-  return { ...item, url: safeUrl(item.url), sourceUrl: safeUrl(item.sourceUrl), authorAvatar: safeUrl(item.authorAvatar) };
+  return { ...item, url: safeUrl(item.url), sourceUrl: safeUrl(item.sourceUrl), authorAvatar: safeAvatarUrl(item.authorAvatar) };
 }
 
 async function body(req: IncomingMessage) {
@@ -116,13 +124,13 @@ async function main() {
       if (req.method === "POST" && url.pathname === "/api/session") {
         if (DEMO) {
           const sample = demoCollection();
-          return send(res, 200, { account: { id: sample.accountId, name: sample.displayName }, items: store.list(sample.accountId).map(safeItem), meta: store.meta(sample.accountId) });
+          return send(res, 200, { account: { id: sample.accountId, name: sample.displayName, handle: sample.handle, avatar: safeAvatarUrl(sample.avatar) }, items: store.list(sample.accountId).map(safeItem), meta: store.meta(sample.accountId) });
         }
         const input = await body(req);
         const collector = collectorFor(normalizeCookie(input.cookie));
         const status: any = await collector.status();
         if (status.state !== "connected" || !status.accountId) throw new HttpError(401, "AUTH_REQUIRED", status.message || "Substack did not accept this cookie.");
-        return send(res, 200, { account: { id: status.accountId, name: status.displayName }, items: store.list(status.accountId).map(safeItem), meta: store.meta(status.accountId) });
+        return send(res, 200, { account: { id: status.accountId, name: status.displayName, handle: status.handle ?? null, avatar: safeAvatarUrl(status.avatar) }, items: store.list(status.accountId).map(safeItem), meta: store.meta(status.accountId) });
       }
 
       if (req.method === "POST" && url.pathname === "/api/sync") {
@@ -140,7 +148,7 @@ async function main() {
         const items = classifyCandidates(collection.candidates, collection.accountId, checkedAt);
         const cursorAt = collection.activityComplete === false ? previous.cursorAt : collection.latestActivityAt || previous.cursorAt || checkedAt;
         const saved = store.applySync(collection.accountId, items, { lastSync: checkedAt, coverage: collection.coverage, cursorAt });
-        return send(res, 200, { account: { id: collection.accountId, name: collection.displayName }, items: saved.map(safeItem), meta: store.meta(collection.accountId) });
+        return send(res, 200, { account: { id: collection.accountId, name: collection.displayName, handle: collection.handle ?? null, avatar: safeAvatarUrl(collection.avatar) }, items: saved.map(safeItem), meta: store.meta(collection.accountId) });
       }
 
       const stateMatch = req.method === "POST" && url.pathname.match(/^\/api\/items\/([^/]+)\/state$/);

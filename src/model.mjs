@@ -58,6 +58,7 @@ export function classifyCandidates(candidates, accountId, checkedAt = new Date()
       sourceTitle: stringOrNull(candidate.sourceTitle) || stringOrNull(candidate.context) || "Substack conversation",
       sourceBody: stringOrNull(candidate.sourceBody) || "",
       sourceUrl: stringOrNull(candidate.sourceUrl),
+      sourceCreatedAt: stringOrNull(candidate.sourceCreatedAt),
       createdAt: stringOrNull(candidate.createdAt) || "",
       liked: candidate.liked === true,
       status,

@@ -20,6 +20,7 @@ export class InboxStore {
         source_title TEXT NOT NULL DEFAULT '',
         source_body TEXT NOT NULL DEFAULT '',
         source_url TEXT,
+        source_created_at TEXT,
         created_at TEXT NOT NULL,
         liked INTEGER NOT NULL,
         status TEXT NOT NULL,
@@ -45,6 +46,7 @@ export class InboxStore {
       ["source_title", "ALTER TABLE inbox_items ADD COLUMN source_title TEXT NOT NULL DEFAULT ''"],
       ["source_body", "ALTER TABLE inbox_items ADD COLUMN source_body TEXT NOT NULL DEFAULT ''"],
       ["source_url", "ALTER TABLE inbox_items ADD COLUMN source_url TEXT"],
+      ["source_created_at", "ALTER TABLE inbox_items ADD COLUMN source_created_at TEXT"],
     ];
     for (const [name, statement] of migrations) {
       if (!itemColumns.some((column) => column.name === name)) this.db.exec(statement);
@@ -54,7 +56,7 @@ export class InboxStore {
   list(accountId) {
     return this.db.prepare(`
       SELECT id, comment_id, author_name, author_handle, author_avatar, body, context, url,
-             source_title, source_body, source_url, created_at, liked,
+             source_title, source_body, source_url, source_created_at, created_at, liked,
              status, evidence, manual_state, account_id
       FROM inbox_items
       WHERE account_id = ?
@@ -68,8 +70,8 @@ export class InboxStore {
     const upsert = this.db.prepare(`
       INSERT INTO inbox_items (
         account_id, id, comment_id, author_name, author_handle, author_avatar, body, context, url,
-        source_title, source_body, source_url, created_at, liked, status, evidence, manual_state
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        source_title, source_body, source_url, source_created_at, created_at, liked, status, evidence, manual_state
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(account_id, id) DO UPDATE SET
         comment_id = excluded.comment_id,
         author_name = excluded.author_name,
@@ -81,6 +83,7 @@ export class InboxStore {
         source_title = excluded.source_title,
         source_body = excluded.source_body,
         source_url = excluded.source_url,
+        source_created_at = excluded.source_created_at,
         created_at = excluded.created_at,
         liked = excluded.liked,
         status = excluded.status,
@@ -114,6 +117,7 @@ export class InboxStore {
           item.sourceTitle ?? item.context,
           item.sourceBody ?? "",
           item.sourceUrl ?? null,
+          item.sourceCreatedAt ?? null,
           item.createdAt,
           item.liked ? 1 : 0,
           item.status,
@@ -174,7 +178,7 @@ function assertItem(item, accountId) {
     if (typeof item[key] !== "string") throw new TypeError(`item.${key} must be a string`);
   }
   if (item.url !== null && typeof item.url !== "string") throw new TypeError("item.url must be a string or null");
-  for (const key of ["authorHandle", "authorAvatar", "sourceTitle", "sourceBody", "sourceUrl"]) {
+  for (const key of ["authorHandle", "authorAvatar", "sourceTitle", "sourceBody", "sourceUrl", "sourceCreatedAt"]) {
     if (item[key] !== undefined && item[key] !== null && typeof item[key] !== "string") throw new TypeError(`item.${key} must be a string, null, or omitted`);
   }
   if (typeof item.liked !== "boolean") throw new TypeError("item.liked must be a boolean");
@@ -196,6 +200,7 @@ function rowToItem(row) {
     sourceTitle: row.source_title,
     sourceBody: row.source_body,
     sourceUrl: row.source_url,
+    sourceCreatedAt: row.source_created_at,
     createdAt: row.created_at,
     liked: row.liked === 1,
     status: row.status,

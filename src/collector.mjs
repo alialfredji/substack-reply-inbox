@@ -90,6 +90,7 @@ export function normalizeActivity(payload, accountId) {
       sourceTitle: plainText(post?.title ?? post?.subtitle) || (ownSource ? 'Your note or comment' : 'Substack conversation'),
       sourceBody: plainText(post?.truncated_body_text ?? post?.body_json ?? post?.body_html ?? ownSource?.body ?? ownSource?.body_json),
       sourceUrl: sourceUrl(ownSource ?? c, f),
+      sourceCreatedAt: date(post?.post_date ?? post?.published_at ?? post?.date ?? post?.created_at ?? ownSource?.date ?? ownSource?.created_at),
       activityAt: date(activity.created_at ?? activity.updated_at),
       liked: Boolean(c.reaction), relevant, childrenCount, threadComplete, replies: [],
       unavailableReason: threadComplete ? undefined : authorId ? 'Reply branch has not been verified.' : 'Comment author identity is missing.',
@@ -191,7 +192,10 @@ export class SubstackCollector {
   async _identity(timeout) {
     const data = await this._get(SELF, timeout);
     if (!id(data.id) || !(typeof data.name === 'string' || typeof data.handle === 'string')) throw failure('AUTH_REQUIRED', 'Substack identity could not be verified. Sign in again in the host browser.');
-    return { accountId: id(data.id), displayName: plainText(data.name ?? data.handle) || 'Substack account' };
+    const identity = { accountId: id(data.id), displayName: plainText(data.name ?? data.handle) || 'Substack account' };
+    const handle = plainText(data.handle);
+    const avatar = typeof data.photo_url === 'string' ? data.photo_url : typeof data.photoUrl === 'string' ? data.photoUrl : null;
+    return { ...identity, ...(handle ? { handle } : {}), ...(avatar ? { avatar } : {}) };
   }
   async status() {
     try {

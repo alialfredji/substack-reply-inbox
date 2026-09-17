@@ -3,6 +3,8 @@ export function demoCollection() {
   return {
     accountId: "demo",
     displayName: "Demo account",
+    handle: "demoaccount",
+    avatar: null,
     latestActivityAt: "2026-09-16T15:20:00.000Z",
     coverage: {
       complete: false,
@@ -56,6 +58,7 @@ function candidate(id, commentId, authorName, body, overrides = {}) {
     sourceTitle: "Building a calmer reply workflow",
     sourceBody: "A practical note about keeping a small, deliberate queue for conversations that deserve a thoughtful response.",
     sourceUrl: null,
+    sourceCreatedAt: "2026-08-26T14:00:00.000Z",
     createdAt: "2026-08-28T09:00:00.000Z",
     liked: false,
     relevant: true,
