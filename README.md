@@ -7,7 +7,7 @@ A small local queue for replies and mentions on your Substack posts and notes. I
 Node 24 or newer is required.
 
 ```sh
-cd /Users/alialfredji/dev/vibe-code/substack-reply-inbox
+cd /Users/alialfredji/dev/projects/substack-reply-inbox
 npm install
 npm run dev
 ```
