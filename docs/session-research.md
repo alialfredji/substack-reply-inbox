@@ -159,9 +159,9 @@ These do not prevent a prototype. They are the acceptance checks that separate a
 
 ## Reproducible local evidence
 
-- [Installed extension manifest](</Users/alialfredji/Library/Application Support/Google/Chrome/Default/Extensions/emdlbnkhjpfcooclfbodmhkhkohcjaoa/1.5.16_0/manifest.json>) — version, permissions, service worker, website bridge.
-- [Installed activity implementation](</Users/alialfredji/Library/Application Support/Google/Chrome/Default/Extensions/emdlbnkhjpfcooclfbodmhkhkohcjaoa/1.5.16_0/assets/background.js>) — search `activity-feed-web`, `lastFetchedDate`, `activity-feed/save`, `feedItemComments`, `extractNextCursor`.
-- [Installed request utilities](</Users/alialfredji/Library/Application Support/Google/Chrome/Default/Extensions/emdlbnkhjpfcooclfbodmhkhkohcjaoa/1.5.16_0/assets/scheduleUtils.7b497ea1.js>) — WriteStack host and request wrappers. These are minified files; no credential values are needed to understand the mechanism.
+- Installed extension manifest: `~/Library/Application Support/Google/Chrome/Default/Extensions/emdlbnkhjpfcooclfbodmhkhkohcjaoa/1.5.16_0/manifest.json`. Covers version, permissions, service worker, website bridge.
+- Installed activity implementation: `~/Library/Application Support/Google/Chrome/Default/Extensions/emdlbnkhjpfcooclfbodmhkhkohcjaoa/1.5.16_0/assets/background.js`. Search for `activity-feed-web`, `lastFetchedDate`, `activity-feed/save`, `feedItemComments`, `extractNextCursor`.
+- Installed request utilities: `~/Library/Application Support/Google/Chrome/Default/Extensions/emdlbnkhjpfcooclfbodmhkhkohcjaoa/1.5.16_0/assets/scheduleUtils.7b497ea1.js`. WriteStack host and request wrappers. These are minified files; no credential values are needed to understand the mechanism.
 - Live [Substack Activity](https://substack.com/activity) and [WriteStack Activity Center](https://www.writestack.io/activity-center). Browser observations are point-in-time; a sanitized HAR was not saved.
 
 Installed extension files can move when Chrome updates the extension. Public store version metadata differed from the installed version during this inspection; the technical findings above use the installed 1.5.16 source.

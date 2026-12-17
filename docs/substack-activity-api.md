@@ -426,6 +426,6 @@ Keep concurrency low, add a small delay between pages, cap `maxPages`, and handl
 ## Captured artifacts
 
 - Raw first-page JSON: [`substack-replies.json`](./substack-replies.json)
-- Interactive JSON map: `/Users/alialfredji/.codex/visualizations/2026/09/16/01a0ac13-abbf-7bd1-a6ff-e3f638175770/substack-replies-map.html`
+- Interactive JSON map: a local HTML view of the same JSON, made during research and not committed.
 
 The raw JSON contains personal activity data. Keep it out of source control unless that is intentional. It does not contain the request cookie captured in DevTools.
