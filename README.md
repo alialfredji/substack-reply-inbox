@@ -1,20 +1,28 @@
 # Substack reply inbox
 
-A small local queue for replies and mentions on your Substack posts and notes. It fetches one week on first use, then requests only new activity past the saved high-water mark. You can mark conversations done, and that state persists in a local SQLite database.
+A small local inbox for replies and mentions on your Substack posts and notes.
 
-## Run it
+- For Substack writers who want to answer every reply without digging through notifications.
+- Shows which replies still need an answer and lets you mark them done.
+- Runs on your own machine. Data stays in a local SQLite file.
 
-Node 24 or newer is required.
+![Connect screen](artifacts/ui-redesign/live-connection-desktop.png)
+
+## Quick start
+
+Needs Node 24 or newer.
 
 ```sh
-cd /Users/alialfredji/dev/projects/substack-reply-inbox
+git clone https://github.com/alialfredji/substack-reply-inbox.git
+cd substack-reply-inbox
 npm install
 npm run dev
 ```
 
-Open [http://127.0.0.1:8780](http://127.0.0.1:8780). The interface explains how to copy the `substack.sid` value from Chrome DevTools. The cookie is saved only in that browser's `localStorage`, sent to the app only for Substack reads, never logged, and never persisted by the server.
+Open [http://127.0.0.1:8780](http://127.0.0.1:8780).
+The app shows how to copy your `substack.sid` cookie from Chrome DevTools.
 
-For fictional data without a cookie:
+To try it with made-up data and no cookie:
 
 ```sh
 npm run demo
@@ -22,36 +30,33 @@ npm run demo
 
 Then open [http://127.0.0.1:8781](http://127.0.0.1:8781).
 
-## What it does
+## Usage
 
-- Reads the authenticated Substack identity, replies-and-mentions activity, comment detail, and reply branches.
-- Classifies a direct later reply by your account as answered. Likes and sibling replies do not count as answers.
-- Keeps uncertain or incomplete thread evidence in Review rather than guessing.
-- Shows the commenter, incoming text, related post or note context, and links back to Substack.
-- Stores queue items, sync cursor, and Done state in `.data/react-live.sqlite`.
-- Automatically syncs once when the app opens and supports manual refresh.
+- The app syncs once when it opens. Use refresh to sync again.
+- Replies you already answered are marked as answered. Likes do not count.
+- Unclear threads go to Needs review instead of a guess.
+- Mark a conversation done and it stays done.
+- Each item links back to the reply on Substack.
 
-The initial sync is bounded to seven days, ten activity pages, and 100 candidate comments. Later syncs stop after crossing the previous safe activity cursor with a five-minute overlap. The cursor advances to the newest observed activity only when the activity window completed; partial scans preserve the earlier cursor so unseen events are not skipped.
+## How it works
 
-## Development checks
+The first sync reads up to the last 7 days.
+Later syncs only fetch activity newer than the last saved point.
+The cookie is kept in your browser's local storage.
+It is sent to the app only for Substack reads, never logged and never saved on the server.
+
+## Development
 
 ```sh
 npm test
 npm run check
 ```
 
-The reverse-engineered API notes are in [docs/substack-activity-api.md](docs/substack-activity-api.md). The previous extension-based prototype remains available with `npm run legacy`, but it is not required for the primary application.
+The older browser extension prototype still runs with `npm run legacy`. You don't need it.
 
-## mac13 deployment
+## Docs
 
-The production app runs as the `substack-reply-inbox` Compose project behind the mac13 Caddy and Cloudflare Tunnel route at `https://substack-reply.alfredji.com`. It uses the external `personal-server-edge` network and does not publish a host port.
-
-Server-only configuration lives in `../../secrets/apps/substack-reply-inbox.env`; start from `.env.example` and generate a unique session secret. SQLite data is stored in the named `substack-reply-inbox-data` volume. The `backup` Compose profile creates checksum-backed SQLite backups under the platform backup directory and retains 14 days.
-
-```sh
-docker-compose config
-docker-compose up -d --build app
-docker-compose --profile ops run --rm backup
-```
-
-The raw `substack.sid` value remains in the user's browser storage. It is transmitted only for Substack reads and is never persisted by the app server.
+- [How sync works](docs/sync.md)
+- [Substack activity API notes](docs/substack-activity-api.md)
+- [Deployment with Docker Compose](docs/deployment.md)
+- [Testing](docs/TESTING.md)
